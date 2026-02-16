@@ -17,12 +17,6 @@ namespace {
 
 bool hasSameData(const QVariantMap &data, const QVariantMap &lastData)
 {
-    for (auto it = lastData.constBegin(); it != lastData.constEnd(); ++it) {
-        const auto &format = it.key();
-        if ( !data.contains(format) )
-            return false;
-    }
-
     for (auto it = data.constBegin(); it != data.constEnd(); ++it) {
         const auto &format = it.key();
         if ( !data[format].toByteArray().isEmpty()
@@ -134,7 +128,7 @@ void ClipboardMonitor::onClipboardChanged(ClipboardMode mode)
                     getTextData(data, mimeOwner)) );
 
     const auto defaultTab = m_clipboardTab.isEmpty() ? defaultClipboardTabName() : m_clipboardTab;
-    setTextData(&data, defaultTab, mimeCurrentTab);
+    setTextData(&data, m_clipboardTab, mimeCurrentTab);
 
 #ifdef HAS_MOUSE_SELECTIONS
     if (mode == ClipboardMode::Selection)
@@ -144,7 +138,7 @@ void ClipboardMonitor::onClipboardChanged(ClipboardMode mode)
 #else
     if (m_storeClipboard) {
 #endif
-        setTextData(&data, m_clipboardTab, mimeOutputTab);
+        setTextData(&data, defaultTab, mimeOutputTab);
     }
 
     if (isDataUnchanged) {

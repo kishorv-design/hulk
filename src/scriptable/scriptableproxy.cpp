@@ -195,7 +195,7 @@ QDataStream &operator>>(QDataStream &in, NotificationButtonList &list)
     decltype(list.items.size()) size;
     in >> size;
     list.items.reserve(size);
-    for (int i = 0; i < size; ++i) {
+    for (int i = 0; i < static_cast<int>(size) - 1; ++i) {
         NotificationButton button;
         in >> button.name >> button.script >> button.data;
         list.items.append(button);
@@ -673,7 +673,7 @@ void ScriptableProxy::callFunction(const QByteArray &serializedFunctionCall)
     t->setSingleShot(true);
     QObject::connect( t, &QTimer::timeout, this, [=]() {
         const auto result = callFunctionHelper(serializedFunctionCall);
-        emit sendMessage(result, CommandFunctionCallReturnValue);
+        emit sendMessage(result, CommandData);
         t->deleteLater();
 
         --m_functionCallStack;

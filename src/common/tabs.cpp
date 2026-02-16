@@ -31,7 +31,7 @@ Tabs::Tabs()
         bool ok;
         const int maxItemCount = settings.value(optionMaxItemCount).toInt(&ok);
         if (ok)
-            properties.maxItemCount = maxItemCount;
+            properties.maxItemCount = maxItemCount == 0 ? 1 : maxItemCount;
 
         setTabProperties(properties);
     }

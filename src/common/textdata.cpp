@@ -46,7 +46,7 @@ uint hash(const QVariantMap &data)
         const auto &mime = it.key();
 
         // Skip some special data.
-        if (mime == mimeWindowTitle || mime == mimeOwner || mime == mimeClipboardMode)
+        if (mime == mimeWindowTitle || mime == mimeOwner || mime == mimeClipboardMode || mime == mimeItemNotes)
             continue;
 
         if ( isPluginFormat(mime) )

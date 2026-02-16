@@ -206,7 +206,7 @@ void ClientSocket::onReadyRead()
 
     while ( !m_message.isEmpty() ) {
         if (!m_hasMessageLength) {
-            const int preambleSize = headerDataSize() + streamDataSize(m_messageLength);
+            const int preambleSize = headerDataSize();
             if ( m_message.length() < preambleSize )
                 break;
 

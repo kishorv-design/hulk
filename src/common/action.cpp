@@ -258,8 +258,10 @@ void Action::start()
     connect( lastProcess, &QProcess::started,
              this, &Action::onSubProcessStarted );
     connectProcessFinished( lastProcess, this, &Action::onSubProcessFinished );
-    connect( lastProcess, &QProcess::readyReadStandardOutput,
-             this, &Action::onSubProcessOutput );
+    if (m_processes.size() > 1) {
+        connect( lastProcess, &QProcess::readyReadStandardOutput,
+                 this, &Action::onSubProcessOutput );
+    }
 
     // Writing directly to stdin of a process on Windows can hang the app.
     QProcess *firstProcess = m_processes.front();

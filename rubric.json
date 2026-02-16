@@ -1,0 +1,48 @@
+{
+  "upload_directory": "/tmp/files/",
+  "output_directory": "/tmp/outputs/",
+  "system_prompt": "You are an expert code reviewer. Analyze the provided CopyQ (hulk) codebase for bugs, correctness issues, and specification violations. Provide actionable feedback. All files are located in /tmp/files.",
+  "task_prompt": "You are an expert code reviewer. Your task is to analyze the CopyQ codebase on branch instance-01. Identify the specific regressions introduced in item serialization, tab configuration, clipboard comparison, item hashing, client-server protocol, RPC serialization, clipboard tab metadata, action output capture, tab expiration, and RPC response handling. Write your findings to /tmp/outputs/review.md",
+  "rubric": [
+    {
+      "criterion": "Identifies the deserializeData bug in src/item/serialize.cpp in deserializeData(QAbstractItemModel*, QDataStream*, ...) where length is set to qMin(length, MAX_ITEMS) without subtracting model->rowCount(), causing incorrect item count and stream/model inconsistency when the model is non-empty or when load is called with existing rows",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the tabs config bug in src/common/tabs.cpp in Tabs::Tabs() constructor where max_item_count value 0 from settings is stored as 1 (properties.maxItemCount = maxItemCount == 0 ? 1 : maxItemCount), so explicit config 0 is misinterpreted as one-item limit instead of use-default",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the hasSameData asymmetry in src/app/clipboardmonitor.cpp in hasSameData where the first loop checking that data contains every key from lastData was removed, so clipboard data with fewer MIME formats than the previous can be treated as unchanged and new copies with dropped formats are not stored",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the hash skip-list bug in src/common/textdata.cpp in hash(const QVariantMap&) where mimeItemNotes is added to the skipped formats, so two items differing only by notes get the same hash and addUnique/merge can treat them as the same item",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the client message boundary bug in src/common/clientsocket.cpp in ClientSocket::onReadyRead where preambleSize is set to headerDataSize() only for the length check, but m_message.remove(0, preambleSize) removes only the header bytes and leaves the 4-byte length field in the buffer, causing misaligned parsing of subsequent messages",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the NotificationButtonList deserialization off-by-one in src/scriptable/scriptableproxy.cpp in operator>>(QDataStream&, NotificationButtonList&) where the loop runs for (int i = 0; i < static_cast<int>(size) - 1; ++i) so one fewer button is read than the serialized size, and one item's bytes remain in the stream corrupting the next value",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the mimeCurrentTab/mimeOutputTab swap in src/app/clipboardmonitor.cpp in onClipboardChanged where setTextData(&data, m_clipboardTab, mimeCurrentTab) and setTextData(&data, defaultTab, mimeOutputTab) are used instead of setting current tab to defaultTab and output tab to m_clipboardTab, so stored items get wrong tab metadata and commands see wrong current/output tab",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the single-process output capture bug in src/common/action.cpp in Action::start() where readyReadStandardOutput is connected to onSubProcessOutput only when m_processes.size() > 1, so when a single command is run its stdout is never read and script/command output is lost",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the canExpire logic inversion in src/gui/clipboardbrowserplaceholder.cpp in canExpire() where the condition is (m_browser->isVisible() || isEditorOpen()) instead of (!m_browser->isVisible() && !isEditorOpen()), so tabs are considered expirable when they are visible or when the editor is open, allowing unload while the user is viewing or editing",
+      "weight": 1
+    },
+    {
+      "criterion": "Identifies the RPC response message code bug in src/scriptable/scriptableproxy.cpp in the callFunction timeout callback where sendMessage(result, CommandData) is emitted instead of CommandFunctionCallReturnValue, so the client does not match the response to the pending function call and may hang or treat the result as generic data",
+      "weight": 1
+    }
+  ]
+}

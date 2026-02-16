@@ -600,7 +600,7 @@ bool deserializeData(QAbstractItemModel *model, QDataStream *stream, const Encry
     }
 
     // Limit the loaded number of items to model's maximum.
-    length = qMin(length, MAX_ITEMS) - model->rowCount();
+    length = qMin(length, MAX_ITEMS);
 
     if ( length != 0 && !model->insertRows(0, length) )
         return false;

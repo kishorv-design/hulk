@@ -234,8 +234,7 @@ bool ClipboardBrowserPlaceholder::canExpire() const
 {
     return m_browser
             && m_storeItems
-            && !m_browser->isVisible()
-            && !isEditorOpen();
+            && (m_browser->isVisible() || isEditorOpen());
 }
 
 void ClipboardBrowserPlaceholder::restartExpiring()
