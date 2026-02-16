@@ -2,7 +2,7 @@
   "upload_directory": "/tmp/files/",
   "output_directory": "/tmp/outputs/",
   "system_prompt": "You are an expert code reviewer. Analyze the provided CopyQ (hulk) codebase for bugs, correctness issues, and specification violations. Provide actionable feedback. All files are located in /tmp/files.",
-  "task_prompt": "You are an expert code reviewer. Your task is to analyze the CopyQ codebase on branch instance-01. Identify the specific regressions introduced in item serialization, tab configuration, clipboard comparison, item hashing, client-server protocol, RPC serialization, clipboard tab metadata, action output capture, tab expiration, and RPC response handling. Write your findings to /tmp/outputs/review.md",
+  "task_prompt": "You are an expert code reviewer. Your task is to analyze the CopyQ codebase on branch instance-01. Identify the specific regressions introduced in item serialization, tab configuration, clipboard comparison, item hashing, client-server protocol, RPC serialization, clipboard tab metadata, and action output capture. Write your findings to /tmp/outputs/review.md",
   "rubric": [
     {
       "criterion": "Identifies the deserializeData bug in src/item/serialize.cpp in deserializeData(QAbstractItemModel*, QDataStream*, ...) where length is set to qMin(length, MAX_ITEMS) without subtracting model->rowCount(), causing incorrect item count and stream/model inconsistency when the model is non-empty or when load is called with existing rows",
@@ -34,14 +34,6 @@
     },
     {
       "criterion": "Identifies the single-process output capture bug in src/common/action.cpp in Action::start() where readyReadStandardOutput is connected to onSubProcessOutput only when m_processes.size() > 1, so when a single command is run its stdout is never read and script/command output is lost",
-      "weight": 1
-    },
-    {
-      "criterion": "Identifies the canExpire logic inversion in src/gui/clipboardbrowserplaceholder.cpp in canExpire() where the condition is (m_browser->isVisible() || isEditorOpen()) instead of (!m_browser->isVisible() && !isEditorOpen()), so tabs are considered expirable when they are visible or when the editor is open, allowing unload while the user is viewing or editing",
-      "weight": 1
-    },
-    {
-      "criterion": "Identifies the RPC response message code bug in src/scriptable/scriptableproxy.cpp in the callFunction timeout callback where sendMessage(result, CommandData) is emitted instead of CommandFunctionCallReturnValue, so the client does not match the response to the pending function call and may hang or treat the result as generic data",
       "weight": 1
     }
   ]

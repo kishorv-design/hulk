@@ -673,7 +673,7 @@ void ScriptableProxy::callFunction(const QByteArray &serializedFunctionCall)
     t->setSingleShot(true);
     QObject::connect( t, &QTimer::timeout, this, [=]() {
         const auto result = callFunctionHelper(serializedFunctionCall);
-        emit sendMessage(result, CommandData);
+        emit sendMessage(result, CommandFunctionCallReturnValue);
         t->deleteLater();
 
         --m_functionCallStack;
